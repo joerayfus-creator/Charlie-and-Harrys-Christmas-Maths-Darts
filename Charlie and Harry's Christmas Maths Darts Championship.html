@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Charlie and Harry's Christmas Maths Darts Championship</title>
+<style>
+  :root {
+    --pine-deep: #061c13;
+    --pine-mid: #0e3324;
+    --pine-light: #184e38;
+    --mahogany: #3b190e;
+    --mahogany-dark: #1f0c06;
+    --gold: #f5c84c;
+    --gold-bright: #ffe27a;
+    --gold-deep: #b88414;
+    --cream: #fdf4e1;
+    --red: #dc2c34;
+    --red-dark: #94141a;
+    --green: #1c8a4b;
+    --green-dark: #105b30;
+    --ink: #1a1008;
+    --shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 0%, #1d543c 0%, #061c13 62%, #030e09 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 100dvh;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    min-height: 100dvh;
+    background:
+      radial-gradient(ellipse at 50% 15%, rgba(245, 200, 76, 0.14) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(14, 51, 36, 0.98) 0%, rgba(6, 28, 19, 0.99) 64%, rgba(31, 12, 6, 0.99) 100%);
+    border-left: 3px solid var(--gold-deep);
+    border-right: 3px solid var(--gold-deep);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (max-width: 484px) {
+    #app {
+      border-left: none;
+      border-right: none;
+    }
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Fairy lights */
+  .fairy-lights {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 24px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 3;
+    border-top: 2px solid #2a170c;
+  }
+
+  .bulb {
+    width: 10px;
+    height: 13px;
+    border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+    margin-top: 1px;
+    animation: twinkle 1.7s infinite ease-in-out;
+    box-shadow: 0 0 12px currentColor, 0 0 4px #ffffff;
+  }
+  .bulb:nth-child(4n+1) { background: #ff4d4f; color: #ff4d4f; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #ffe066; color: #ffe066; animation-delay: 0.42s; }
+  .bulb:nth-child(4n+3) { background: #52e360; color: #52e360; animation-delay: 0.85s; }
+  .bulb:nth-child(4n+4) { background: #4db8ff; color: #4db8ff; animation-delay: 1.28s; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.38; transform: scale(0.84); }
+  }
+
+  /* Snow layer - strictly non-interactive */
+  #snow-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -20px;
+    color: rgba(255, 255, 255, 0.52);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+    animation: snowfall linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes snowfall {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); }
+    50% { transform: translateY(55dvh) translateX(16px) rotate(180deg); }
+    100% { transform: translateY(112dvh) translateX(-10px) rotate(360deg); }
+  }
+
+  #confetti-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 45;
+  }
+
+  .shake {
+    animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes screenShake {
+    10%, 90% { transform: translate3d(-4px, 1px, 0); }
+    20%, 80% { transform: translate3d(5px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 2px, 0); }
+    40%, 60% { transform: translate3d(6px, -1px, 0); }
+  }
+
+  button, input, .toggle-row {
+    touch-action: manipulation;
+  }
+
+  .mute-btn {
+    position: absolute;
+    top: 22px;
+    right: 12px;
+    z-index: 32;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    background: linear-gradient(180deg, rgba(59, 25, 14, 0.96), rgba(31, 12, 6, 0.98));
+    color: var(--gold);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+  .mute-btn:active { transform: scale(0.92); }
+
+  .screen {
+    position: relative;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding: 24px 14px 16px;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* START SCREEN */
+  .brand-header {
+    text-align: center;
+    margin-top: 8px;
+    margin-bottom: 12px;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 100%);
+    border: 2px solid var(--gold);
+    color: var(--cream);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 7px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 25px;
+    line-height: 1.13;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 0 3px 0 #4a2407, 0 8px 18px rgba(0, 0, 0, 0.65);
+  }
+
+  .brand-sub {
+    margin: 5px 0 0;
+    font-size: 13.5px;
+    color: #d8ebe1;
+    font-weight: 700;
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(59, 25, 14, 0.95) 0%, rgba(31, 12, 6, 0.98) 100%);
+    border: 2px solid var(--gold-deep);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .player-setup-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(245, 200, 76, 0.35);
+    border-radius: 14px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+  .player-setup-card:last-of-type { margin-bottom: 0; }
+
+  .player-setup-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .name-input {
+    width: 100%;
+    height: 46px;
+    border-radius: 11px;
+    border: 2px solid rgba(245, 200, 76, 0.65);
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 800;
+    padding: 0 12px;
+    outline: none;
+  }
+  .name-input:focus {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 3px rgba(245, 200, 76, 0.35);
+  }
+  .name-input:disabled {
+    background: #ffe2e2;
+    color: #8f181c;
+  }
+
+  .age-stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 3px;
+    height: 46px;
+  }
+
+  .age-step-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+    color: var(--cream);
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #082e18;
+  }
+  .age-step-btn:active:not(:disabled) { transform: scale(0.92); }
+  .age-step-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .age-badge {
+    min-width: 58px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    pointer-events: none;
+  }
+
+  .tier-hint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #d7e8df;
+  }
+  .tier-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 200, 76, 0.18);
+    border: 1px solid rgba(245, 200, 76, 0.65);
+    color: var(--gold-bright);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(245, 200, 76, 0.35);
+    border-radius: 12px;
+    padding: 9px 12px;
+    cursor: pointer;
+    min-height: 46px;
+    margin-top: 8px;
+  }
+
+  .toggle-text {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--cream);
+  }
+
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    background: #4b5563;
+    border-radius: 999px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--cream);
+    transition: transform 0.2s;
+  }
+  .toggle-row.on .switch { background: var(--green); }
+  .toggle-row.on .switch::after { transform: translateX(22px); }
+
+  .btn-primary {
+    width: 100%;
+    min-height: 56px;
+    border: 3px solid var(--gold);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #e83b3b 0%, #a4181e 100%);
+    color: var(--cream);
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #5b0d10, 0 12px 24px rgba(0, 0, 0, 0.48);
+  }
+  .btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #5b0d10, 0 6px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    min-height: 48px;
+    border: 2px solid var(--gold-deep);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #1b5c3b 0%, #103a25 100%);
+    color: var(--cream);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 0 4px 0 #092416;
+  }
+  .btn-secondary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #092416;
+  }
+
+  .rules-pill {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.42;
+    color: #d7e9e0;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(245, 200, 76, 0.22);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .rules-pill strong { color: var(--gold-bright); }
+
+  /* GAME SCREEN */
+  #screen-game {
+    padding-top: 22px;
+    padding-bottom: 12px;
+    justify-content: space-between;
+  }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-right: 46px;
+    margin-bottom: 6px;
+  }
+
+  .score-box {
+    background: linear-gradient(180deg, #2d140c 0%, #1a0b06 100%);
+    border: 2px solid rgba(245, 200, 76, 0.3);
+    border-radius: 14px;
+    padding: 7px 10px;
+  }
+  .score-box.active {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 16px rgba(245, 200, 76, 0.4);
+    background: linear-gradient(180deg, #512214 0%, #2a1009 100%);
+  }
+
+  .score-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .player-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .player-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--cream);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb-age {
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    background: rgba(245, 200, 76, 0.16);
+    border: 1px solid rgba(245, 200, 76, 0.55);
+    border-radius: 999px;
+    padding: 1px 5px;
+    flex-shrink: 0;
+  }
+  .dart-icons {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .dart-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+  .dart-dot.hit {
+    background: var(--gold-bright);
+    border-color: #fff;
+    box-shadow: 0 0 6px var(--gold);
+  }
+  .dart-dot.miss {
+    background: var(--red);
+    border-color: #ff9c9e;
+  }
+
+  .score-bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .player-score {
+    font-size: 31px;
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+  }
+  .turn-score-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: #9bf0bd;
+  }
+
+  .guide-bar {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .guide-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #b88414, #f5c84c);
+    color: #1c0f00;
+    border: 2px solid #fff4c2;
+    animation: pulseBadge 0.85s infinite ease-in-out;
+    box-shadow: 0 0 18px rgba(245, 200, 76, 0.65);
+  }
+  .checkout-step {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    opacity: 0.72;
+  }
+  .checkout-step.current {
+    background: #1c0f00;
+    color: var(--gold-bright);
+    opacity: 1;
+    box-shadow: 0 0 0 1.5px #fff4c2;
+  }
+  .checkout-step.done {
+    text-decoration: line-through;
+    opacity: 0.48;
+  }
+  @keyframes pulseBadge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .finish-banner {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.85);
+    z-index: 28;
+    background: linear-gradient(135deg, #b88414 0%, #f5c84c 50%, #d99b1c 100%);
+    color: #1c0f00;
+    border: 2.5px solid #fff6cf;
+    border-radius: 14px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 900;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 20px rgba(245, 200, 76, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .finish-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  /* Dartboard */
+  .board-stage {
+    position: relative;
+    width: 100%;
+    max-width: 274px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #dartboard-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+  }
+
+  .target-pulse {
+    animation: targetGlow 0.9s infinite ease-in-out;
+  }
+  @keyframes targetGlow {
+    0%, 100% { opacity: 0.92; filter: drop-shadow(0 0 4px #ffe27a); }
+    50% { opacity: 0.35; filter: drop-shadow(0 0 10px #ffe27a); }
+  }
+
+  .hit-ripple {
+    fill: none;
+    stroke: #ffe27a;
+    stroke-width: 2.5;
+    animation: rippleOut 0.55s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    from { r: 3; opacity: 0.95; stroke-width: 3.5; }
+    to { r: 28; opacity: 0; stroke-width: 0.5; }
+  }
+
+  .flying-dart {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+    z-index: 16;
+    transform-origin: center center;
+    transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dart-trail {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+    box-shadow: 0 0 8px var(--gold-bright);
+    pointer-events: none;
+    z-index: 14;
+    animation: fadeTrail 0.28s ease-out forwards;
+  }
+  @keyframes fadeTrail {
+    from { opacity: 0.85; transform: scale(1.2); }
+    to { opacity: 0; transform: scale(0.2); }
+  }
+
+  .floating-score {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 0 3px 0 #3a1904, 0 6px 14px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+    z-index: 24;
+    white-space: nowrap;
+    animation: floatUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translate(-50%, -20%) scale(0.6); }
+    20% { opacity: 1; transform: translate(-50%, -55%) scale(1.18); }
+    100% { opacity: 0; transform: translate(-50%, -140%) scale(1); }
+  }
+
+  .feedback-pop {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.75);
+    background: rgba(18, 9, 4, 0.95);
+    border: 3px solid var(--gold);
+    border-radius: 18px;
+    padding: 10px 16px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 22;
+    min-width: 192px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .feedback-pop.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .fb-title {
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    line-height: 1.1;
+  }
+  .fb-sub {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-top: 2px;
+  }
+
+  /* Question Panel */
+  .question-panel {
+    background: linear-gradient(180deg, rgba(59, 25, 14, 0.96) 0%, rgba(31, 12, 6, 0.98) 100%);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 11px 12px 13px;
+    box-shadow: var(--shadow);
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #f5d88c;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    gap: 6px;
+  }
+
+  .q-age-pill {
+    display: inline-block;
+    background: rgba(245, 200, 76, 0.22);
+    border: 1px solid rgba(245, 200, 76, 0.75);
+    color: var(--gold-bright);
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .q-text {
+    font-size: 24px;
+    font-weight: 900;
+    text-align: center;
+    color: var(--cream);
+    line-height: 1.22;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .timer-track {
+    width: 100%;
+    height: 11px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: #2ecc71;
+    border-radius: 999px;
+  }
+  .timer-fill.urgent {
+    animation: urgentPulse 0.35s infinite alternate;
+  }
+  @keyframes urgentPulse {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.45); }
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .opt-btn {
+    min-height: 62px;
+    border-radius: 16px;
+    border: 3px solid var(--gold);
+    background: linear-gradient(180deg, var(--cream) 0%, #ead6aa 100%);
+    color: var(--ink);
+    font-size: 23px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #8d6e35, 0 8px 14px rgba(0, 0, 0, 0.35);
+  }
+  .opt-btn:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #8d6e35;
+  }
+  .opt-btn:disabled { cursor: default; opacity: 0.95; }
+  .opt-btn.correct {
+    background: linear-gradient(180deg, #2ecc71 0%, #1e8449 100%);
+    color: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 5px 0 #145a32;
+  }
+  .opt-btn.wrong {
+    background: linear-gradient(180deg, #e74c3c 0%, #992d22 100%);
+    color: #ffffff;
+    border-color: #ffd6d6;
+    box-shadow: 0 5px 0 #641e16;
+  }
+
+  /* Turn Handoff Overlay */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 14, 9, 0.88);
+    z-index: 36;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+
+  .handoff-card {
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(180deg, #4b2013 0%, #240f09 100%);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+  }
+  .handoff-emoji { font-size: 48px; margin-bottom: 6px; }
+  .handoff-title {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold-bright);
+  }
+  .handoff-sub {
+    margin: 0 0 18px;
+    font-size: 16.5px;
+    color: var(--cream);
+    font-weight: 700;
+  }
+
+  /* VICTORY SCREEN */
+  #screen-victory {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .trophy-wrap {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 10px 22px rgba(245, 200, 76, 0.55));
+    animation: bounceTrophy 1.3s infinite ease-in-out;
+  }
+  @keyframes bounceTrophy {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-9px) scale(1.04); }
+  }
+  .victory-title {
+    margin: 0;
+    font-size: 31px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-shadow: 0 3px 0 #4d2608;
+  }
+  .victory-sub {
+    margin: 6px 0 16px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+  .stats-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-tile {
+    background: linear-gradient(180deg, rgba(59, 25, 14, 0.95) 0%, rgba(31, 12, 6, 0.98) 100%);
+    border: 2px solid var(--gold-deep);
+    border-radius: 16px;
+    padding: 12px 8px;
+  }
+  .stat-val {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold-bright);
+  }
+  .stat-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: #d7e8df;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="fairy-lights" aria-hidden="true">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+
+  <div id="snow-layer" aria-hidden="true"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <button id="mute-btn" class="mute-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">🔊</button>
+
+  <!-- START SCREEN -->
+  <section id="screen-start" class="screen active">
+    <div class="brand-header">
+      <div class="brand-badge">🎄 501 Festive Championship 🎯</div>
+      <h1 class="brand-title">Charlie and Harry's<br />Christmas Maths Darts</h1>
+      <p class="brand-sub">5-second quickfire sums • Ages 7–16 • Finish on a double!</p>
+    </div>
+
+    <div class="card">
+      <span class="field-label">Players &amp; Ages (Level 7–16)</span>
+
+      <div class="player-setup-card">
+        <div class="player-setup-row">
+          <input id="p1-name" class="name-input" type="text" maxlength="12" value="Charlie" aria-label="Player 1 Name" />
+          <div class="age-stepper" role="group" aria-label="Player 1 Age Selector">
+            <button id="p1-age-minus" class="age-step-btn" type="button" aria-label="Decrease Player 1 Age">−</button>
+            <span id="p1-age-val" class="age-badge">Age 12</span>
+            <button id="p1-age-plus" class="age-step-btn" type="button" aria-label="Increase Player 1 Age">+</button>
+          </div>
+        </div>
+        <div class="tier-hint">
+          <span id="p1-tier-desc">6–12× tables, 2-step sums</span>
+          <span id="p1-tier-pill" class="tier-pill">Intermediate (11–12)</span>
+        </div>
+      </div>
+
+      <div class="player-setup-card">
+        <div class="player-setup-row">
+          <input id="p2-name" class="name-input" type="text" maxlength="12" value="Harry" aria-label="Player 2 Name" />
+          <div class="age-stepper" role="group" aria-label="Player 2 Age Selector">
+            <button id="p2-age-minus" class="age-step-btn" type="button" aria-label="Decrease Player 2 Age">−</button>
+            <span id="p2-age-val" class="age-badge">Age 9</span>
+            <button id="p2-age-plus" class="age-step-btn" type="button" aria-label="Increase Player 2 Age">+</button>
+          </div>
+        </div>
+        <div class="tier-hint">
+          <span id="p2-tier-desc">2–5× &amp; 10× tables, 2-digit +/−</span>
+          <span id="p2-tier-pill" class="tier-pill">Junior (9–10)</span>
+        </div>
+      </div>
+
+      <div id="santa-toggle" class="toggle-row" role="switch" aria-checked="false" tabindex="0">
+        <span class="toggle-text">🎅 Play vs Santa (AI)</span>
+        <div class="switch"></div>
+      </div>
+    </div>
+
+    <button id="btn-start" class="btn-primary" type="button">Start Championship 🎯</button>
+
+    <div class="rules-pill">
+      <strong>&lt;2.0s:</strong> 60 (T20) • <strong>2.0–3.2s:</strong> 40 (D20) • <strong>3.2–5.0s:</strong> 20 (S20)<br />
+      5s max timer • 3 darts per turn • Quickfire <strong>Double Finish!</strong>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="screen-game" class="screen">
+    <div>
+      <div class="scoreboard">
+        <div id="sb-0" class="score-box active">
+          <div class="score-top">
+            <div class="player-meta">
+              <span id="sb-name-0" class="player-name">Charlie</span>
+              <span id="sb-age-0" class="sb-age">Age 12</span>
+            </div>
+            <div id="sb-darts-0" class="dart-icons">
+              <span class="dart-dot"></span><span class="dart-dot"></span><span class="dart-dot"></span>
+            </div>
+          </div>
+          <div class="score-bottom">
+            <span id="sb-score-0" class="player-score">501</span>
+            <span id="sb-turn-0" class="turn-score-tag"></span>
+          </div>
+        </div>
+
+        <div id="sb-1" class="score-box">
+          <div class="score-top">
+            <div class="player-meta">
+              <span id="sb-name-1" class="player-name">Harry</span>
+              <span id="sb-age-1" class="sb-age">Age 9</span>
+            </div>
+            <div id="sb-darts-1" class="dart-icons">
+              <span class="dart-dot"></span><span class="dart-dot"></span><span class="dart-dot"></span>
+            </div>
+          </div>
+          <div class="score-bottom">
+            <span id="sb-score-1" class="player-score">501</span>
+            <span id="sb-turn-1" class="turn-score-tag"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-bar">
+        <div id="guide-badge" class="guide-badge" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div id="board-stage" class="board-stage">
+      <div id="finish-banner" class="finish-banner" aria-live="polite"></div>
+      <svg id="dartboard-svg" viewBox="-122 -122 244 244" role="img" aria-label="Dartboard"></svg>
+      <div id="feedback-pop" class="feedback-pop">
+        <div id="fb-title" class="fb-title">TREBLE 20!</div>
+        <div id="fb-sub" class="fb-sub">+60 Points</div>
+      </div>
+    </div>
+
+    <div class="question-panel">
+      <div class="q-meta">
+        <span id="q-player">Charlie • Dart 1/3</span>
+        <span id="q-timer-label">5.0s • 60 pts</span>
+      </div>
+      <div id="q-text" class="q-text">Ready?</div>
+      <div class="timer-track">
+        <div id="timer-fill" class="timer-fill"></div>
+      </div>
+      <div id="options-grid" class="options-grid">
+        <button class="opt-btn" type="button" data-idx="0">-</button>
+        <button class="opt-btn" type="button" data-idx="1">-</button>
+        <button class="opt-btn" type="button" data-idx="2">-</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TURN HANDOFF OVERLAY -->
+  <div id="handoff-overlay" class="overlay">
+    <div class="handoff-card">
+      <div id="handoff-emoji" class="handoff-emoji">🎯</div>
+      <h2 id="handoff-title" class="handoff-title">Harry's Turn!</h2>
+      <p id="handoff-sub" class="handoff-sub">Pass the phone! Score: 501</p>
+      <button id="btn-next-turn" class="btn-primary" type="button">Tap to Throw!</button>
+    </div>
+  </div>
+
+  <!-- VICTORY SCREEN -->
+  <section id="screen-victory" class="screen">
+    <svg class="trophy-wrap" viewBox="0 0 100 100" role="img" aria-label="Champion Trophy">
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff3b0"/>
+          <stop offset="45%" stop-color="#f5c84c"/>
+          <stop offset="100%" stop-color="#b88414"/>
+        </linearGradient>
+      </defs>
+      <path d="M25 20 H75 V45 C75 62 63 72 50 72 C37 72 25 62 25 45 Z" fill="url(#goldGrad)" stroke="#5c3804" stroke-width="3"/>
+      <path d="M25 28 H13 C13 44 19 52 28 52" fill="none" stroke="url(#goldGrad)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M75 28 H87 C87 44 81 52 72 52" fill="none" stroke="url(#goldGrad)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="44" y="72" width="12" height="12" fill="url(#goldGrad)" stroke="#5c3804" stroke-width="2.5"/>
+      <rect x="30" y="84" width="40" height="9" rx="3" fill="url(#goldGrad)" stroke="#5c3804" stroke-width="2.5"/>
+      <polygon points="50,31 53.5,40 63,40 55.5,45.5 58,55 50,49.5 42,55 44.5,45.5 37,40 46.5,40" fill="#d92d34"/>
+    </svg>
+    <h1 id="victory-title" class="victory-title">Charlie Wins!</h1>
+    <p id="victory-sub" class="victory-sub">Checkout on D16! Christmas Champion! 🎄</p>
+
+    <div class="stats-grid">
+      <div class="stat-tile">
+        <div id="stat-darts" class="stat-val">0</div>
+        <div class="stat-lbl">Darts Thrown</div>
+      </div>
+      <div class="stat-tile">
+        <div id="stat-accuracy" class="stat-val">0%</div>
+        <div class="stat-lbl">Accuracy</div>
+      </div>
+      <div class="stat-tile">
+        <div id="stat-best-visit" class="stat-val">0</div>
+        <div class="stat-lbl">Best 3-Dart Visit</div>
+      </div>
+      <div class="stat-tile">
+        <div id="stat-avg-time" class="stat-val">-</div>
+        <div class="stat-lbl">Avg Speed</div>
+      </div>
+    </div>
+
+    <button id="btn-play-again" class="btn-primary" type="button">Play Again 🎄</button>
+    <button id="btn-change-players" class="btn-secondary" type="button">Change Players / Ages</button>
+  </section>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const MAX_TIME = 5.0;
+  const MIN_AGE = 7;
+  const MAX_AGE = 16;
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  // ==================== AGE TIERS ====================
+  const selectedAges = [12, 9]; // Default: Charlie = 12, Harry = 9
+
+  function getAgeTier(age) {
+    if (age <= 8) return { id: "starter", label: "Starter", range: "7–8", desc: "2×/5×/10× tables, +/− to 20" };
+    if (age <= 10) return { id: "junior", label: "Junior", range: "9–10", desc: "2–5× & 10× tables, 2-digit +/−" };
+    if (age <= 12) return { id: "intermediate", label: "Intermediate", range: "11–12", desc: "6–12× tables, 2-step sums" };
+    if (age <= 14) return { id: "senior", label: "Senior", range: "13–14", desc: "Multi-step, squares & %" };
+    return { id: "championship", label: "Championship", range: "15–16", desc: "Roots, indices & BODMAS" };
+  }
+
+  function changePlayerAge(idx, delta) {
+    const next = Math.max(MIN_AGE, Math.min(MAX_AGE, selectedAges[idx] + delta));
+    if (next === selectedAges[idx]) return;
+    selectedAges[idx] = next;
+    sfxClick();
+    syncSetupUI();
+  }
+
+  // ==================== SAFE WEB AUDIO SFX ====================
+  let audioCtx = null;
+  let muted = false;
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (_) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, type, vol, delay) {
+    if (muted) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + (delay || 0);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.14, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  }
+
+  function sfxClick() { playTone(560, 0.055, "triangle", 0.08, 0); }
+  function sfxDartThud() {
+    playTone(140, 0.1, "triangle", 0.22, 0);
+    playTone(74, 0.09, "sine", 0.19, 0.02);
+  }
+  function sfxCorrect() {
+    playTone(523.25, 0.1, "triangle", 0.13, 0);
+    playTone(659.25, 0.12, "triangle", 0.13, 0.07);
+    playTone(783.99, 0.2, "triangle", 0.14, 0.14);
+  }
+  function sfxMiss() {
+    playTone(215, 0.15, "sawtooth", 0.1, 0);
+    playTone(145, 0.22, "sawtooth", 0.1, 0.1);
+  }
+  function sfx180() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.22, "triangle", 0.16, i * 0.09));
+  }
+  function sfxVictoryFanfare() {
+    const notes = [659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25];
+    const times = [0, 0.13, 0.26, 0.45, 0.58, 0.71, 0.9, 1.04, 1.18, 1.32, 1.46];
+    notes.forEach((n, i) => playTone(n, i === 10 ? 0.45 : 0.14, "triangle", 0.16, times[i]));
+  }
+
+  // ==================== SNOWFLAKES ====================
+  function createSnow() {
+    const layer = $("snow-layer");
+    const glyphs = ["❄", "❅", "✦", "•"];
+    for (let i = 0; i < 20; i++) {
+      const s = document.createElement("div");
+      s.className = "snowflake";
+      s.textContent = glyphs[i % glyphs.length];
+      s.style.left = Math.random() * 100 + "%";
+      s.style.fontSize = (9 + Math.random() * 10) + "px";
+      s.style.animationDuration = (6 + Math.random() * 9) + "s";
+      s.style.animationDelay = (-Math.random() * 12) + "s";
+      layer.appendChild(s);
+    }
+  }
+
+  // ==================== CONFETTI ====================
+  const confettiCanvas = $("confetti-canvas");
+  const cctx = confettiCanvas.getContext("2d");
+  let confettiParts = [];
+  let confettiAnim = null;
+
+  function resizeConfetti() {
+    const app = $("app");
+    confettiCanvas.width = app.clientWidth || 360;
+    confettiCanvas.height = app.clientHeight || 640;
+  }
+
+  function launchConfetti(count) {
+    resizeConfetti();
+    const colors = ["#f5c84c", "#dc2c34", "#1c8a4b", "#fdf4e1", "#ff6b6b", "#52e360"];
+    for (let i = 0; i < (count || 110); i++) {
+      confettiParts.push({
+        x: confettiCanvas.width * (0.15 + Math.random() * 0.7),
+        y: confettiCanvas.height * 0.25 + Math.random() * 40,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -6 - Math.random() * 8.5,
+        size: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.28,
+        life: 85 + Math.random() * 60
+      });
+    }
+    if (!confettiAnim) tickConfetti();
+  }
+
+  function tickConfetti() {
+    cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    confettiParts = confettiParts.filter((p) => p.life > 0);
+    for (const p of confettiParts) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.24;
+      p.rot += p.vrot;
+      p.life -= 1;
+      cctx.save();
+      cctx.translate(p.x, p.y);
+      cctx.rotate(p.rot);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      cctx.restore();
+    }
+    if (confettiParts.length > 0) {
+      confettiAnim = requestAnimationFrame(tickConfetti);
+    } else {
+      confettiAnim = null;
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+  }
+
+  // ==================== SVG DARTBOARD ====================
+  const DART_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const R_OUTER = 110;
+  const R_DOUBLE_OUT = 90;
+  const R_DOUBLE_IN = 80;
+  const R_TREBLE_OUT = 58;
+  const R_TREBLE_IN = 48;
+  const R_OUTER_BULL = 16;
+  const R_INNER_BULL = 8;
+
+  function polar(r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [r * Math.cos(rad), r * Math.sin(rad)];
+  }
+
+  function arcPath(rIn, rOut, a1, a2) {
+    const p1 = polar(rOut, a1);
+    const p2 = polar(rOut, a2);
+    const p3 = polar(rIn, a2);
+    const p4 = polar(rIn, a1);
+    return `M ${p1[0]} ${p1[1]} A ${rOut} ${rOut} 0 0 1 ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]} A ${rIn} ${rIn} 0 0 0 ${p4[0]} ${p4[1]} Z`;
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    }
+    return el;
+  }
+
+  function buildDartboard() {
+    const svg = $("dartboard-svg");
+    svg.innerHTML = "";
+    svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: R_OUTER + 9, fill: "#281109", stroke: "#f5c84c", "stroke-width": 2.5 }));
+    svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: R_OUTER + 2, fill: "#120f0c", stroke: "#5c4218", "stroke-width": 1 }));
+
+    const crimson = "#dc2c34";
+    const emerald = "#157a42";
+    const cream = "#f8ecd3";
+    const charcoal = "#1d1a16";
+    const wire = "#e5c878";
+
+    DART_ORDER.forEach((num, i) => {
+      const a1 = i * 18 - 9;
+      const a2 = a1 + 18;
+      const even = i % 2 === 0;
+      const mainCol = even ? charcoal : cream;
+      const ringCol = even ? crimson : emerald;
+
+      svg.appendChild(svgEl("path", { d: arcPath(R_DOUBLE_IN, R_DOUBLE_OUT, a1, a2), fill: ringCol, stroke: wire, "stroke-width": 0.75 }));
+      svg.appendChild(svgEl("path", { d: arcPath(R_TREBLE_OUT, R_DOUBLE_IN, a1, a2), fill: mainCol, stroke: wire, "stroke-width": 0.75 }));
+      svg.appendChild(svgEl("path", { d: arcPath(R_TREBLE_IN, R_TREBLE_OUT, a1, a2), fill: ringCol, stroke: wire, "stroke-width": 0.75 }));
+      svg.appendChild(svgEl("path", { d: arcPath(R_OUTER_BULL, R_TREBLE_IN, a1, a2), fill: mainCol, stroke: wire, "stroke-width": 0.75 }));
+
+      const pt = polar(100, i * 18);
+      const t = svgEl("text", {
+        x: pt[0], y: pt[1] + 3.4,
+        fill: "#ffffff",
+        "font-size": "9.8",
+        "font-weight": "900",
+        "text-anchor": "middle",
+        stroke: "#000000",
+        "stroke-width": "0.35",
+        "paint-order": "stroke"
+      });
+      t.textContent = String(num);
+      svg.appendChild(t);
+    });
+
+    svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: R_OUTER_BULL, fill: emerald, stroke: wire, "stroke-width": 0.9 }));
+    svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: R_INNER_BULL, fill: crimson, stroke: wire, "stroke-width": 0.9 }));
+    svg.appendChild(svgEl("g", { id: "target-highlight" }));
+    svg.appendChild(svgEl("g", { id: "ripple-layer" }));
+    svg.appendChild(svgEl("g", { id: "stuck-darts" }));
+  }
+
+  function clearStuckDarts() {
+    const g = $("stuck-darts");
+    if (g) g.innerHTML = "";
+  }
+
+  function setTargetHighlight(segmentLabel) {
+    const layer = $("target-highlight");
+    if (!layer) return;
+    layer.innerHTML = "";
+    if (!segmentLabel) return;
+
+    if (segmentLabel === "BULL") {
+      layer.appendChild(svgEl("circle", {
+        cx: 0, cy: 0, r: R_INNER_BULL + 1,
+        fill: "rgba(255, 226, 122, 0.5)", stroke: "#fff4b8", "stroke-width": 2,
+        class: "target-pulse"
+      }));
+      return;
+    }
+    if (segmentLabel === "25") {
+      layer.appendChild(svgEl("circle", {
+        cx: 0, cy: 0, r: R_OUTER_BULL,
+        fill: "rgba(255, 226, 122, 0.42)", stroke: "#fff4b8", "stroke-width": 1.8,
+        class: "target-pulse"
+      }));
+      return;
+    }
+
+    const prefix = segmentLabel[0];
+    const isDouble = prefix === "D";
+    const isTreble = prefix === "T";
+    const num = parseInt(isDouble || isTreble ? segmentLabel.slice(1) : segmentLabel, 10);
+    const idx = DART_ORDER.indexOf(num);
+    if (idx === -1) return;
+    const a1 = idx * 18 - 9;
+    const a2 = a1 + 18;
+
+    if (isDouble) {
+      layer.appendChild(svgEl("path", { d: arcPath(R_DOUBLE_IN, R_DOUBLE_OUT, a1, a2), fill: "rgba(255, 226, 122, 0.6)", stroke: "#fff4b8", "stroke-width": 2, class: "target-pulse" }));
+    } else if (isTreble) {
+      layer.appendChild(svgEl("path", { d: arcPath(R_TREBLE_IN, R_TREBLE_OUT, a1, a2), fill: "rgba(255, 226, 122, 0.6)", stroke: "#fff4b8", "stroke-width": 2, class: "target-pulse" }));
+    } else {
+      layer.appendChild(svgEl("path", { d: arcPath(R_TREBLE_OUT, R_DOUBLE_IN, a1, a2), fill: "rgba(255, 226, 122, 0.45)", stroke: "#fff4b8", "stroke-width": 1.6, class: "target-pulse" }));
+    }
+  }
+
+  function getTargetCoords(segmentLabel) {
+    if (segmentLabel === "MISS") return polar(114, Math.random() * 360);
+    if (segmentLabel === "BULL") return [Math.random() * 3.5 - 1.75, Math.random() * 3.5 - 1.75];
+    if (segmentLabel === "25") return polar(12, Math.random() * 360);
+    const type = segmentLabel[0];
+    const num = parseInt(type === "T" || type === "D" ? segmentLabel.slice(1) : segmentLabel, 10);
+    const idx = DART_ORDER.indexOf(num);
+    if (idx === -1) return [0, 0];
+    const deg = idx * 18 + (Math.random() * 7 - 3.5);
+    let r = 68;
+    if (type === "T") r = (R_TREBLE_IN + R_TREBLE_OUT) / 2;
+    else if (type === "D") r = (R_DOUBLE_IN + R_DOUBLE_OUT) / 2;
+    return polar(r, deg);
+  }
+
+  function spawnFloatingText(text, color) {
+    const stage = $("board-stage");
+    const el = document.createElement("div");
+    el.className = "floating-score";
+    el.textContent = text;
+    if (color) el.style.color = color;
+    stage.appendChild(el);
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 980);
+  }
+
+  function animateDartThrow(segmentLabel, color) {
+    const stage = $("board-stage");
+    const stuck = $("stuck-darts");
+    const ripples = $("ripple-layer");
+    const coords = getTargetCoords(segmentLabel);
+    const tx = coords[0];
+    const ty = coords[1];
+    const leftPct = ((tx + 122) / 244) * 100;
+    const topPct = ((ty + 122) / 244) * 100;
+
+    [0.25, 0.5, 0.75].forEach((t, i) => {
+      setTimeout(() => {
+        const dot = document.createElement("div");
+        dot.className = "dart-trail";
+        dot.style.left = (50 + (leftPct - 50) * t) + "%";
+        dot.style.top = (104 + (topPct - 104) * t) + "%";
+        stage.appendChild(dot);
+        setTimeout(() => { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 300);
+      }, i * 38);
+    });
+
+    const dart = document.createElement("div");
+    dart.className = "flying-dart";
+    dart.style.left = "50%";
+    dart.style.top = "104%";
+    dart.style.transform = "translate(-50%, -50%) scale(1.4) rotate(-20deg)";
+    dart.innerHTML = `<svg viewBox="0 0 44 44" width="48" height="48">
+      <line x1="8" y1="36" x2="31" y2="13" stroke="#f1f5f9" stroke-width="3" stroke-linecap="round"/>
+      <line x1="15" y1="29" x2="24" y2="20" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>
+      <polygon points="31,13 38,6 29,9" fill="#e2e8f0"/>
+      <polygon points="8,36 2,29 13,26" fill="${color}"/>
+      <polygon points="8,36 15,42 18,31" fill="#fdf4e1"/>
+    </svg>`;
+    stage.appendChild(dart);
+
+    requestAnimationFrame(() => {
+      dart.style.left = leftPct + "%";
+      dart.style.top = topPct + "%";
+      dart.style.transform = "translate(-50%, -50%) scale(0.82) rotate(0deg)";
+    });
+
+    setTimeout(() => {
+      sfxDartThud();
+      if (dart.parentNode) dart.parentNode.removeChild(dart);
+      if (segmentLabel !== "MISS" && ripples) {
+        const ring = svgEl("circle", { cx: tx, cy: ty, r: 3, class: "hit-ripple" });
+        ripples.appendChild(ring);
+        setTimeout(() => { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 600);
+      }
+      if (stuck && segmentLabel !== "MISS") {
+        const marker = svgEl("g", {});
+        marker.appendChild(svgEl("circle", { cx: tx, cy: ty, r: 3.5, fill: "#111", stroke: color, "stroke-width": 1.8 }));
+        marker.appendChild(svgEl("line", { x1: tx, y1: ty, x2: tx - 10, y2: ty + 10, stroke: "#f8fafc", "stroke-width": 2, "stroke-linecap": "round" }));
+        marker.appendChild(svgEl("polygon", { points: `${tx - 10},${ty + 10} ${tx - 17},${ty + 7} ${tx - 13},${ty + 16}`, fill: color }));
+        stuck.appendChild(marker);
+      }
+    }, 220);
+  }
+
+  // ==================== BULLETPROOF QUESTION GENERATOR ====================
+  function buildOptions(correct, spread, forbiddenVal) {
+    const out = [correct];
+    const maxSpread = Math.max(3, spread || 6);
+    for (let tries = 0; tries < 24 && out.length < 3; tries++) {
+      const delta = randInt(1, maxSpread) * (Math.random() < 0.5 ? 1 : -1);
+      const cand = correct + delta;
+      if (cand > 0 && cand !== forbiddenVal && !out.includes(cand)) {
+        out.push(cand);
+      }
+    }
+    let fallback = 1;
+    while (out.length < 3) {
+      const cand = correct + fallback;
+      fallback += 1;
+      if (cand > 0 && cand !== forbiddenVal && !out.includes(cand)) {
+        out.push(cand);
+      }
+    }
+    return shuffle(out);
+  }
+
+  function generateQuestion(tier) {
+    let text = "6 + 7 = ?";
+    let answer = 13;
+
+    if (tier === "starter") {
+      const kind = randInt(0, 2);
+      if (kind === 0) {
+        const a = randInt(3, 12);
+        const b = randInt(2, 10);
+        text = `${a} + ${b} = ?`;
+        answer = a + b;
+      } else if (kind === 1) {
+        const a = randInt(9, 20);
+        const b = randInt(2, a - 1);
+        text = `${a} − ${b} = ?`;
+        answer = a - b;
+      } else {
+        const tbl = [2, 5, 10][randInt(0, 2)];
+        const m = randInt(2, 10);
+        text = `${tbl} × ${m} = ?`;
+        answer = tbl * m;
+      }
+    } else if (tier === "junior") {
+      const kind = randInt(0, 3);
+      if (kind === 0) {
+        const a = randInt(18, 65);
+        const b = randInt(11, 34);
+        text = `${a} + ${b} = ?`;
+        answer = a + b;
+      } else if (kind === 1) {
+        const a = randInt(35, 95);
+        const b = randInt(11, 29);
+        text = `${a} − ${b} = ?`;
+        answer = a - b;
+      } else if (kind === 2) {
+        const tbl = [2, 3, 4, 5, 10][randInt(0, 4)];
+        const m = randInt(3, 12);
+        text = `${tbl} × ${m} = ?`;
+        answer = tbl * m;
+      } else {
+        const d = [2, 3, 4, 5][randInt(0, 3)];
+        const q = randInt(3, 12);
+        text = `${d * q} ÷ ${d} = ?`;
+        answer = q;
+      }
+    } else if (tier === "intermediate") {
+      const kind = randInt(0, 3);
+      if (kind === 0) {
+        const a = [6, 7, 8, 9, 11, 12][randInt(0, 5)];
+        const b = randInt(3, 12);
+        text = `${a} × ${b} = ?`;
+        answer = a * b;
+      } else if (kind === 1) {
+        const a = randInt(55, 140);
+        const b = randInt(17, 48);
+        text = `${a} − ${b} = ?`;
+        answer = a - b;
+      } else if (kind === 2) {
+        const a = randInt(4, 9);
+        const b = randInt(2, 6);
+        const c = randInt(3, 15);
+        text = `${a} × ${b} + ${c} = ?`;
+        answer = a * b + c;
+      } else {
+        const d = [4, 6, 7, 8, 9][randInt(0, 4)];
+        const q = randInt(4, 12);
+        text = `${d * q} ÷ ${d} = ?`;
+        answer = q;
+      }
+    } else if (tier === "senior") {
+      const kind = randInt(0, 3);
+      if (kind === 0) {
+        const n = randInt(4, 12);
+        const add = randInt(3, 19);
+        text = `${n}² + ${add} = ?`;
+        answer = n * n + add;
+      } else if (kind === 1) {
+        const pct = [10, 20, 25, 50][randInt(0, 3)];
+        const base = pct === 25 ? randInt(2, 12) * 4 : randInt(2, 15) * 10;
+        text = `${pct}% of ${base} = ?`;
+        answer = Math.round((pct / 100) * base);
+      } else if (kind === 2) {
+        const a = randInt(4, 12);
+        const b = randInt(3, 8);
+        const c = randInt(4, 15);
+        text = `${a} × ${b} − ${c} = ?`;
+        answer = a * b - c;
+      } else {
+        const x = randInt(3, 14);
+        const mult = randInt(2, 6);
+        const add = randInt(2, 12);
+        text = `${mult}x + ${add} = ${mult * x + add}, x = ?`;
+        answer = x;
+      }
+    } else {
+      // championship (15-16)
+      const kind = randInt(0, 3);
+      if (kind === 0) {
+        const a = randInt(5, 13);
+        const b = randInt(2, 9);
+        text = `${a}² − ${b}² = ?`;
+        answer = a * a - b * b;
+      } else if (kind === 1) {
+        const n = randInt(4, 15);
+        const m = randInt(2, 6);
+        text = `√${n * n} × ${m} = ?`;
+        answer = n * m;
+      } else if (kind === 2) {
+        const a = randInt(3, 9);
+        const b = randInt(4, 9);
+        const c = randInt(3, 11);
+        text = `(${a} + ${b}) × ${c} = ?`;
+        answer = (a + b) * c;
+      } else {
+        const x = randInt(4, 15);
+        const mult = randInt(3, 7);
+        const sub = randInt(5, 14);
+        text = `${mult}x − ${sub} = ${mult * x - sub}, x = ?`;
+        answer = x;
+      }
+    }
+
+    const spread = Math.max(4, Math.min(14, Math.round(Math.abs(answer) * 0.2) + 2));
+    return {
+      text,
+      answer,
+      options: buildOptions(answer, spread, null),
+      doubleLabel: null
+    };
+  }
+
+  // ==================== CHECKOUT TABLE (2–170) ====================
+  const BOGEY_SCORES = new Set([169, 168, 166, 165, 163, 162, 159]);
+  const CHECKOUT_OVERRIDES = {
+    170: ["T20", "T20", "BULL"], 167: ["T20", "T19", "BULL"], 164: ["T20", "T18", "BULL"],
+    161: ["T20", "T17", "BULL"], 160: ["T20", "T20", "D20"], 158: ["T20", "T20", "D19"],
+    157: ["T20", "T19", "D20"], 156: ["T20", "T20", "D18"], 155: ["T20", "T19", "D19"],
+    154: ["T20", "T18", "D20"], 153: ["T20", "T19", "D18"], 152: ["T20", "T20", "D16"],
+    151: ["T20", "T17", "D20"], 150: ["T20", "T18", "D18"], 149: ["T20", "T19", "D16"],
+    148: ["T20", "T20", "D14"], 147: ["T20", "T17", "D18"], 146: ["T20", "T18", "D16"],
+    145: ["T20", "T19", "D14"], 144: ["T20", "T20", "D12"], 143: ["T20", "T17", "D16"],
+    142: ["T20", "T14", "D20"], 141: ["T20", "T19", "D12"], 140: ["T20", "T20", "D10"],
+    139: ["T20", "T13", "D20"], 138: ["T20", "T18", "D12"], 137: ["T20", "T19", "D10"],
+    136: ["T20", "T20", "D8"],  135: ["BULL", "T15", "D20"], 134: ["T20", "T14", "D16"],
+    133: ["T20", "T19", "D8"],  132: ["BULL", "BULL", "D16"], 131: ["T20", "T13", "D16"],
+    130: ["T20", "T20", "D5"],  129: ["T19", "T16", "D12"], 128: ["T18", "T14", "D16"],
+    127: ["T20", "T17", "D8"],  126: ["T19", "T19", "D6"],  125: ["25", "T20", "D20"],
+    124: ["T20", "T16", "D8"],  123: ["T19", "T16", "D9"],  122: ["T18", "T20", "D4"],
+    121: ["T20", "11", "BULL"], 120: ["T20", "20", "D20"],  119: ["T19", "T10", "D16"],
+    118: ["T20", "18", "D20"],  117: ["T20", "17", "D20"],  116: ["T20", "16", "D20"],
+    115: ["T20", "15", "D20"],  114: ["T20", "14", "D20"],  113: ["T20", "13", "D20"],
+    112: ["T20", "12", "D20"],  111: ["T20", "19", "D16"],  110: ["T20", "18", "D16"],
+    109: ["T20", "17", "D16"],  108: ["T20", "16", "D16"],  107: ["T19", "18", "D16"],
+    106: ["T20", "14", "D16"],  105: ["T20", "13", "D16"],  104: ["T18", "18", "D16"],
+    103: ["T20", "11", "D16"],  102: ["T20", "10", "D16"],  101: ["T20", "9", "D16"],
+    100: ["T20", "D20"],        99: ["T19", "10", "D16"],   98: ["T20", "D19"],
+    97: ["T19", "D20"],         96: ["T20", "D18"],         95: ["T19", "D19"],
+    94: ["T18", "D20"],         93: ["T19", "D18"],         92: ["T20", "D16"],
+    91: ["T17", "D20"],         90: ["T20", "D15"],         89: ["T19", "D16"],
+    88: ["T20", "D14"],         87: ["T17", "D18"],         86: ["T18", "D16"],
+    85: ["T15", "D20"],         84: ["T20", "D12"],         83: ["T17", "D16"],
+    82: ["BULL", "D16"],        81: ["D20", "11", "D15"],   80: ["T20", "D10"],
+    79: ["T19", "D11"],         78: ["T18", "D12"],         77: ["T19", "D10"],
+    76: ["T20", "D8"],          75: ["T17", "D12"],         74: ["T14", "D16"],
+    73: ["T19", "D8"],          72: ["T16", "D12"],         71: ["T13", "D16"],
+    70: ["T18", "D8"],          69: ["T19", "D6"],          68: ["T20", "D4"],
+    67: ["T17", "D8"],          66: ["T10", "D18"],         65: ["25", "D20"],
+    64: ["T16", "D8"],          63: ["T13", "D12"],         62: ["T10", "D16"],
+    61: ["25", "D18"],          60: ["20", "D20"],          59: ["19", "D20"],
+    58: ["18", "D20"],          57: ["17", "D20"],          56: ["16", "D20"],
+    55: ["15", "D20"],          54: ["14", "D20"],          53: ["13", "D20"],
+    52: ["20", "D16"],          51: ["19", "D16"],          50: ["BULL"],
+    49: ["17", "D16"],          48: ["16", "D16"],          47: ["15", "D16"],
+    46: ["14", "D16"],          45: ["13", "D16"],          44: ["12", "D16"],
+    43: ["11", "D16"],          42: ["10", "D16"],          41: ["9", "D16"]
+  };
+
+  function getCheckoutCombo(score) {
+    if (score < 2 || score > 170 || BOGEY_SCORES.has(score)) return null;
+    if (score === 50) return ["BULL"];
+    if (score >= 2 && score <= 40 && score % 2 === 0) return [`D${score / 2}`];
+    if (CHECKOUT_OVERRIDES[score]) return CHECKOUT_OVERRIDES[score].slice();
+    if (score <= 39 && score % 2 === 1) return ["1", `D${(score - 1) / 2}`];
+    return null;
+  }
+
+  function parseDartSegment(seg) {
+    if (seg === "BULL") return { label: "BULL", base: 50, mult: 1, value: 50, isDouble: true };
+    if (seg === "25") return { label: "25", base: 25, mult: 1, value: 25, isDouble: false };
+    if (seg[0] === "D") {
+      const n = parseInt(seg.slice(1), 10);
+      return { label: seg, base: n, mult: 2, value: n * 2, isDouble: true };
+    }
+    if (seg[0] === "T") {
+      const n = parseInt(seg.slice(1), 10);
+      return { label: seg, base: n, mult: 3, value: n * 3, isDouble: false };
+    }
+    const n = parseInt(seg, 10);
+    return { label: seg, base: n, mult: 1, value: n, isDouble: false };
+  }
+
+  function generateFinishQuestion(dartLabel, tier) {
+    const info = parseDartSegment(dartLabel);
+    const b = info.base;
+    const v = info.value;
+    const multExpr = info.mult > 1 ? `${b} × ${info.mult}` : `${b}`;
+    let text = `${multExpr} + 6 = ?`;
+    let answer = v + 6;
+
+    const divisors = [];
+    for (let d = 2; d <= 10; d++) {
+      if (v % d === 0 && v / d >= 2 && v / d !== b) divisors.push(d);
+    }
+
+    if (divisors.length > 0 && Math.random() < (tier === "starter" ? 0.25 : 0.45)) {
+      const d = divisors[randInt(0, divisors.length - 1)];
+      if (tier === "senior" || tier === "championship") {
+        const extra = randInt(3, 12);
+        text = `${multExpr} ÷ ${d} + ${extra} = ?`;
+        answer = (v / d) + extra;
+      } else {
+        text = `${multExpr} ÷ ${d} = ?`;
+        answer = v / d;
+      }
+    } else if (tier === "starter") {
+      const add = randInt(2, 12);
+      text = `${multExpr} + ${add} = ?`;
+      answer = v + add;
+    } else if (tier === "junior") {
+      if (v > 14 && Math.random() < 0.5) {
+        const sub = randInt(3, Math.min(14, v - 2));
+        text = `${multExpr} − ${sub} = ?`;
+        answer = v - sub;
+      } else {
+        const add = randInt(5, 18);
+        text = `${multExpr} + ${add} = ?`;
+        answer = v + add;
+      }
+    } else if (tier === "intermediate") {
+      if (v > 12 && Math.random() < 0.5) {
+        const sub = randInt(4, Math.min(18, v - 2));
+        text = `${multExpr} − ${sub} = ?`;
+        answer = v - sub;
+      } else {
+        const add = randInt(7, 24);
+        text = `${multExpr} + ${add} = ?`;
+        answer = v + add;
+      }
+    } else if (tier === "senior") {
+      const sub = randInt(3, Math.min(12, Math.max(4, v - 2)));
+      text = `(${multExpr} − ${sub}) × 2 = ?`;
+      answer = (v - sub) * 2;
+    } else {
+      const sq = randInt(2, 5);
+      text = `${multExpr} + ${sq}² = ?`;
+      answer = v + sq * sq;
+    }
+
+    // Strictly guarantee answer never equals the required dart's base number
+    if (answer === b || answer <= 0) {
+      const bump = randInt(2, 7);
+      text = `${multExpr} + ${bump} = ?`;
+      answer = v + bump;
+    }
+
+    const spread = Math.max(4, Math.min(14, Math.round(Math.abs(answer) * 0.22) + 2));
+    return {
+      text: `${dartLabel}: ${text}`,
+      answer,
+      options: buildOptions(answer, spread, b),
+      doubleLabel: dartLabel
+    };
+  }
+
+  // ==================== GAME STATE ====================
+  const state = {
+    vsSanta: false,
+    players: [
+      { name: "Charlie", age: 12, tier: getAgeTier(12), score: 501, stats: { darts: 0, correct: 0, bestVisit: 0, totalTime: 0 } },
+      { name: "Harry", age: 9, tier: getAgeTier(9), score: 501, stats: { darts: 0, correct: 0, bestVisit: 0, totalTime: 0 } }
+    ],
+    activeIdx: 0,
+    dartInTurn: 0,
+    turnStartScore: 501,
+    turnScoreSum: 0,
+    turnDartStatuses: [],
+    checkoutCombo: null,
+    checkoutStep: 0,
+    currentQ: null,
+    questionStartTime: 0,
+    timerInterval: null,
+    inputLocked: false,
+    santaTimeout: null,
+    pendingAdvanceTimeout: null,
+    bannerTimeout: null
+  };
+
+  const screenStart = $("screen-start");
+  const screenGame = $("screen-game");
+  const screenVictory = $("screen-victory");
+  const handoffOverlay = $("handoff-overlay");
+
+  function showScreen(el) {
+    screenStart.classList.remove("active");
+    screenGame.classList.remove("active");
+    screenVictory.classList.remove("active");
+    el.classList.add("active");
+  }
+
+  function syncSetupUI() {
+    [0, 1].forEach((i) => {
+      const age = selectedAges[i];
+      const tier = getAgeTier(age);
+      const pNum = i + 1;
+      $(`p${pNum}-age-val`).textContent = `Age ${age}`;
+      $(`p${pNum}-age-minus`).disabled = age <= MIN_AGE;
+      $(`p${pNum}-age-plus`).disabled = age >= MAX_AGE;
+      $(`p${pNum}-tier-desc`).textContent = tier.desc;
+      $(`p${pNum}-tier-pill`).textContent = `${tier.label} (${tier.range})`;
+    });
+  }
+
+  function updateScoreboard() {
+    state.players.forEach((p, i) => {
+      $("sb-name-" + i).textContent = p.name;
+      $("sb-age-" + i).textContent = `Age ${p.age}`;
+      $("sb-score-" + i).textContent = String(p.score);
+      $("sb-" + i).classList.toggle("active", i === state.activeIdx);
+      $("sb-turn-" + i).textContent = (i === state.activeIdx && state.turnScoreSum > 0) ? `-${state.turnScoreSum}` : "";
+
+      const dots = $("sb-darts-" + i).children;
+      for (let d = 0; d < 3; d++) {
+        dots[d].className = "dart-dot";
+        if (i === state.activeIdx && state.turnDartStatuses[d]) {
+          dots[d].classList.add(state.turnDartStatuses[d]);
+        }
+      }
+    });
+
+    const p = state.players[state.activeIdx];
+    const badge = $("guide-badge");
+    if (state.checkoutCombo && state.checkoutCombo.length > 0) {
+      badge.style.display = "inline-flex";
+      const stepsHtml = state.checkoutCombo.map((seg, idx) => {
+        const cls = idx === state.checkoutStep ? "checkout-step current" : (idx < state.checkoutStep ? "checkout-step done" : "checkout-step");
+        return `<span class="${cls}">${seg}</span>`;
+      }).join(" → ");
+      badge.innerHTML = `🎯 ${p.score}: ${stepsHtml}`;
+      setTargetHighlight(state.checkoutCombo[state.checkoutStep] || null);
+    } else {
+      badge.style.display = "none";
+      setTargetHighlight(null);
+    }
+  }
+
+  function showFinishBanner(score, combo) {
+    const banner = $("finish-banner");
+    banner.textContent = `POSSIBLE FINISH! ${score}: ${combo.join(" • ")}`;
+    banner.classList.add("show");
+    clearTimeout(state.bannerTimeout);
+    state.bannerTimeout = setTimeout(() => banner.classList.remove("show"), 2600);
+  }
+
+  function clearTimers() {
+    clearInterval(state.timerInterval);
+    clearTimeout(state.santaTimeout);
+    clearTimeout(state.pendingAdvanceTimeout);
+    clearTimeout(state.bannerTimeout);
+  }
+
+  function startMatch() {
+    sfxClick();
+    ensureAudio();
+    clearTimers();
+    const p1Name = $("p1-name").value.trim() || "Charlie";
+    const p2Name = state.vsSanta ? "Santa" : ($("p2-name").value.trim() || "Harry");
+    const a1 = selectedAges[0];
+    const a2 = selectedAges[1];
+
+    state.players = [
+      { name: p1Name, age: a1, tier: getAgeTier(a1), score: 501, stats: { darts: 0, correct: 0, bestVisit: 0, totalTime: 0 } },
+      { name: p2Name, age: a2, tier: getAgeTier(a2), score: 501, stats: { darts: 0, correct: 0, bestVisit: 0, totalTime: 0 } }
+    ];
+    state.activeIdx = 0;
+    state.checkoutCombo = null;
+    state.checkoutStep = 0;
+    handoffOverlay.classList.remove("show");
+    showScreen(screenGame);
+    beginTurn();
+  }
+
+  function beginTurn() {
+    const p = state.players[state.activeIdx];
+    state.dartInTurn = 0;
+    state.turnStartScore = p.score;
+    state.turnScoreSum = 0;
+    state.turnDartStatuses = [];
+    state.checkoutCombo = getCheckoutCombo(p.score);
+    state.checkoutStep = 0;
+    clearStuckDarts();
+    updateScoreboard();
+    if (state.checkoutCombo) {
+      showFinishBanner(p.score, state.checkoutCombo);
+    }
+    startDart();
+  }
+
+  function startDart() {
+    clearInterval(state.timerInterval);
+    clearTimeout(state.santaTimeout);
+    clearTimeout(state.pendingAdvanceTimeout);
+    state.inputLocked = false;
+
+    const p = state.players[state.activeIdx];
+    const targetSeg = state.checkoutCombo ? state.checkoutCombo[state.checkoutStep] : null;
+
+    state.currentQ = targetSeg
+      ? generateFinishQuestion(targetSeg, p.tier.id)
+      : generateQuestion(p.tier.id);
+
+    $("q-player").innerHTML = `${p.name} • Dart ${state.dartInTurn + 1}/3 <span class="q-age-pill">Age ${p.age} • ${p.tier.label}</span>`;
+    $("q-text").textContent = state.currentQ.text;
+
+    const btns = document.querySelectorAll(".opt-btn");
+    const isSantaTurn = state.vsSanta && state.activeIdx === 1;
+    btns.forEach((btn, i) => {
+      const val = state.currentQ.options[i];
+      btn.textContent = String(val);
+      btn.dataset.val = String(val);
+      btn.className = "opt-btn";
+      btn.disabled = isSantaTurn;
+    });
+
+    const fill = $("timer-fill");
+    const tLabel = $("q-timer-label");
+    fill.style.width = "100%";
+    fill.style.background = "#2ecc71";
+    fill.classList.remove("urgent");
+    tLabel.textContent = targetSeg ? `5.0s • ${targetSeg}` : "5.0s • 60 pts";
+
+    state.questionStartTime = performance.now();
+    state.timerInterval = setInterval(() => {
+      const elapsed = (performance.now() - state.questionStartTime) / 1000;
+      const remaining = Math.max(0, MAX_TIME - elapsed);
+      fill.style.width = ((remaining / MAX_TIME) * 100) + "%";
+
+      if (remaining <= 1.5) fill.classList.add("urgent");
+      else fill.classList.remove("urgent");
+
+      if (elapsed < 2.0) {
+        fill.style.background = "#2ecc71";
+        tLabel.textContent = targetSeg ? `${remaining.toFixed(1)}s • ${targetSeg}` : `${remaining.toFixed(1)}s • 60 pts`;
+      } else if (elapsed < 3.2) {
+        fill.style.background = "#f5c84c";
+        tLabel.textContent = targetSeg ? `${remaining.toFixed(1)}s • ${targetSeg}` : `${remaining.toFixed(1)}s • 40 pts`;
+      } else {
+        fill.style.background = "#e74c3c";
+        tLabel.textContent = targetSeg ? `${remaining.toFixed(1)}s • ${targetSeg}` : `${remaining.toFixed(1)}s • 20 pts`;
+      }
+
+      if (remaining <= 0 && !state.inputLocked) {
+        handleTimeout();
+      }
+    }, 40);
+
+    if (isSantaTurn) {
+      const thinkMs = 1350 + Math.random() * 2000;
+      state.santaTimeout = setTimeout(() => {
+        if (state.inputLocked) return;
+        const isCorrect = Math.random() < 0.72;
+        const chosen = isCorrect
+          ? state.currentQ.answer
+          : state.currentQ.options.find((o) => o !== state.currentQ.answer);
+        const matchBtn = Array.from(btns).find((b) => Number(b.dataset.val) === chosen);
+        handleAnswer(chosen, matchBtn);
+      }, thinkMs);
+    }
+  }
+
+  function showFeedback(title, sub, duration) {
+    const pop = $("feedback-pop");
+    $("fb-title").textContent = title;
+    $("fb-sub").textContent = sub;
+    pop.classList.add("show");
+    setTimeout(() => pop.classList.remove("show"), duration || 1050);
+  }
+
+  function shakeScreen() {
+    const app = $("app");
+    app.classList.remove("shake");
+    void app.offsetWidth;
+    app.classList.add("shake");
+  }
+
+  function handleTimeout() {
+    state.inputLocked = true;
+    clearInterval(state.timerInterval);
+    $("timer-fill").classList.remove("urgent");
+
+    const p = state.players[state.activeIdx];
+    const dartColor = state.activeIdx === 0 ? "#f5c84c" : "#ff6b6b";
+    const targetSeg = state.currentQ.doubleLabel;
+    p.stats.darts += 1;
+
+    document.querySelectorAll(".opt-btn").forEach((btn) => {
+      btn.disabled = true;
+      if (Number(btn.dataset.val) === state.currentQ.answer) btn.classList.add("correct");
+    });
+
+    sfxMiss();
+    animateDartThrow("MISS", dartColor);
+    state.turnDartStatuses.push("miss");
+
+    if (targetSeg) {
+      shakeScreen();
+      p.score = state.turnStartScore;
+      state.turnScoreSum = 0;
+      state.checkoutCombo = null;
+      state.checkoutStep = 0;
+      spawnFloatingText("BUST!", "#ff7875");
+      showFeedback("BUST! Turn Over", `Back to ${state.turnStartScore}`, 1300);
+      updateScoreboard();
+      state.pendingAdvanceTimeout = setTimeout(endTurn, 1400);
+      return;
+    }
+
+    spawnFloatingText("TIME UP!", "#ff7875");
+    showFeedback("TIME UP!", "0 pts • Next dart", 1000);
+    updateScoreboard();
+    state.pendingAdvanceTimeout = setTimeout(advanceAfterDart, 1150);
+  }
+
+  function handleAnswer(chosenVal, clickedBtn) {
+    if (state.inputLocked) return;
+    state.inputLocked = true;
+    clearInterval(state.timerInterval);
+    $("timer-fill").classList.remove("urgent");
+
+    const elapsedSec = (performance.now() - state.questionStartTime) / 1000;
+    const p = state.players[state.activeIdx];
+    const isCorrect = chosenVal === state.currentQ.answer;
+    const dartColor = state.activeIdx === 0 ? "#f5c84c" : "#ff6b6b";
+    const targetSeg = state.currentQ.doubleLabel;
+
+    document.querySelectorAll(".opt-btn").forEach((btn) => {
+      btn.disabled = true;
+      if (Number(btn.dataset.val) === state.currentQ.answer) btn.classList.add("correct");
+      else if (btn === clickedBtn && !isCorrect) btn.classList.add("wrong");
+    });
+
+    p.stats.darts += 1;
+
+    if (!isCorrect) {
+      sfxMiss();
+      animateDartThrow("MISS", dartColor);
+      state.turnDartStatuses.push("miss");
+      shakeScreen();
+      spawnFloatingText(targetSeg ? `MISSED ${targetSeg}!` : "MISS!", "#ff7875");
+      showFeedback(targetSeg ? `MISSED ${targetSeg}!` : "MISS!", targetSeg ? "Score kept • Next dart" : "Bounce out • 0 pts", 1000);
+      updateScoreboard();
+      state.pendingAdvanceTimeout = setTimeout(advanceAfterDart, 1150);
+      return;
+    }
+
+    p.stats.correct += 1;
+    p.stats.totalTime += elapsedSec;
+
+    // POSSIBLE FINISH dart hit
+    if (targetSeg) {
+      const segInfo = parseDartSegment(targetSeg);
+      const newRemaining = p.score - segInfo.value;
+      state.turnDartStatuses.push("hit");
+      animateDartThrow(targetSeg, dartColor);
+
+      if (newRemaining === 0 && segInfo.isDouble) {
+        p.score = 0;
+        sfxVictoryFanfare();
+        shakeScreen();
+        launchConfetti(160);
+        spawnFloatingText(`${targetSeg} CHECKOUT!`, "#ffe27a");
+        showFeedback("GAME SHOT!", `Hit ${targetSeg} to Win!`, 1450);
+        updateScoreboard();
+        state.pendingAdvanceTimeout = setTimeout(() => showVictory(p, targetSeg), 1550);
+        return;
+      }
+
+      p.score = newRemaining;
+      state.turnScoreSum += segInfo.value;
+      if (state.turnScoreSum > p.stats.bestVisit) p.stats.bestVisit = state.turnScoreSum;
+      state.checkoutStep += 1;
+      sfxCorrect();
+      spawnFloatingText(`${targetSeg}! -${segInfo.value}`, "#ffe27a");
+      const nextSeg = state.checkoutCombo && state.checkoutCombo[state.checkoutStep];
+      showFeedback(`HIT ${targetSeg}!`, nextSeg ? `Left ${p.score} • Next: ${nextSeg}` : `Left ${p.score}`, 1050);
+      updateScoreboard();
+      state.pendingAdvanceTimeout = setTimeout(advanceAfterDart, 1150);
+      return;
+    }
+
+    // Regular scoring dart
+    let pts = 20;
+    let segLabel = "S20";
+    let hitTitle = "SINGLE 20!";
+    if (elapsedSec < 2.0) {
+      pts = 60; segLabel = "T20"; hitTitle = "TREBLE 20!";
+    } else if (elapsedSec < 3.2) {
+      pts = 40; segLabel = "D20"; hitTitle = "DOUBLE 20!";
+    }
+
+    const newScore = p.score - pts;
+    if (newScore < 2) {
+      sfxMiss();
+      shakeScreen();
+      p.score = state.turnStartScore;
+      state.turnScoreSum = 0;
+      state.checkoutCombo = null;
+      state.checkoutStep = 0;
+      state.turnDartStatuses.push("miss");
+      animateDartThrow(segLabel, dartColor);
+      spawnFloatingText("BUST!", "#ff7875");
+      showFeedback("BUST!", `Back to ${state.turnStartScore}`, 1250);
+      updateScoreboard();
+      state.pendingAdvanceTimeout = setTimeout(endTurn, 1350);
+      return;
+    }
+
+    p.score = newScore;
+    state.turnScoreSum += pts;
+    if (state.turnScoreSum > p.stats.bestVisit) p.stats.bestVisit = state.turnScoreSum;
+    state.turnDartStatuses.push("hit");
+    animateDartThrow(segLabel, dartColor);
+
+    if (state.dartInTurn === 2 && state.turnScoreSum === 180) {
+      sfx180();
+      shakeScreen();
+      launchConfetti(130);
+      spawnFloatingText("180!!!", "#ffe27a");
+      showFeedback("180!!!", "ONE HUNDRED AND EIGHTY!", 1400);
+    } else {
+      sfxCorrect();
+      if (pts === 60) shakeScreen();
+      spawnFloatingText(`+${pts} ${segLabel}!`, "#ffe27a");
+      showFeedback(hitTitle, `+${pts} pts (${elapsedSec.toFixed(1)}s)`, 980);
+    }
+
+    if (state.dartInTurn < 2) {
+      const maybeCombo = getCheckoutCombo(p.score);
+      if (maybeCombo) {
+        state.checkoutCombo = maybeCombo;
+        state.checkoutStep = 0;
+        showFinishBanner(p.score, maybeCombo);
+      }
+    }
+
+    updateScoreboard();
+    state.pendingAdvanceTimeout = setTimeout(advanceAfterDart, 1120);
+  }
+
+  function advanceAfterDart() {
+    state.dartInTurn += 1;
+    if (state.dartInTurn >= 3) endTurn();
+    else startDart();
+  }
+
+  function endTurn() {
+    clearTimers();
+    state.activeIdx = state.activeIdx === 0 ? 1 : 0;
+    const nextP = state.players[state.activeIdx];
+    const isSantaTurn = state.vsSanta && state.activeIdx === 1;
+
+    $("handoff-emoji").textContent = isSantaTurn ? "🎅" : "🎯";
+    $("handoff-title").textContent = `${nextP.name}'s Turn!`;
+    $("handoff-sub").textContent = isSantaTurn
+      ? `Santa is stepping up! Score: ${nextP.score}`
+      : `Pass the phone! Age ${nextP.age} • Score: ${nextP.score}`;
+    $("btn-next-turn").textContent = isSantaTurn ? "Watch Santa Throw!" : "Tap to Throw!";
+    handoffOverlay.classList.add("show");
+  }
+
+  function showVictory(winner, checkoutLabel) {
+    clearTimers();
+    $("victory-title").textContent = `${winner.name} Wins!`;
+    $("victory-sub").textContent = `Age ${winner.age} (${winner.tier.label}) • Checkout on ${checkoutLabel}! 🎄`;
+    $("stat-darts").textContent = String(winner.stats.darts);
+    const acc = winner.stats.darts > 0 ? Math.round((winner.stats.correct / winner.stats.darts) * 100) : 0;
+    $("stat-accuracy").textContent = `${acc}%`;
+    $("stat-best-visit").textContent = String(winner.stats.bestVisit);
+    $("stat-avg-time").textContent = winner.stats.correct > 0
+      ? `${(winner.stats.totalTime / winner.stats.correct).toFixed(1)}s`
+      : "-";
+    showScreen(screenVictory);
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  $("mute-btn").addEventListener("click", () => {
+    muted = !muted;
+    $("mute-btn").textContent = muted ? "🔇" : "🔊";
+    if (!muted) sfxClick();
+  });
+
+  $("p1-age-minus").addEventListener("click", () => changePlayerAge(0, -1));
+  $("p1-age-plus").addEventListener("click", () => changePlayerAge(0, 1));
+  $("p2-age-minus").addEventListener("click", () => changePlayerAge(1, -1));
+  $("p2-age-plus").addEventListener("click", () => changePlayerAge(1, 1));
+
+  function toggleSanta() {
+    sfxClick();
+    state.vsSanta = !state.vsSanta;
+    const t = $("santa-toggle");
+    t.classList.toggle("on", state.vsSanta);
+    t.setAttribute("aria-checked", String(state.vsSanta));
+    const p2 = $("p2-name");
+    if (state.vsSanta) {
+      p2.dataset.prev = p2.value;
+      p2.value = "Santa 🎅";
+      p2.disabled = true;
+    } else {
+      p2.value = p2.dataset.prev || "Harry";
+      p2.disabled = false;
+    }
+  }
+  $("santa-toggle").addEventListener("click", toggleSanta);
+  $("santa-toggle").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSanta(); }
+  });
+
+  $("btn-start").addEventListener("click", startMatch);
+
+  document.querySelectorAll(".opt-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (state.inputLocked) return;
+      handleAnswer(Number(btn.dataset.val), btn);
+    });
+  });
+
+  $("btn-next-turn").addEventListener("click", () => {
+    sfxClick();
+    handoffOverlay.classList.remove("show");
+    beginTurn();
+  });
+
+  $("btn-play-again").addEventListener("click", startMatch);
+  $("btn-change-players").addEventListener("click", () => {
+    sfxClick();
+    clearTimers();
+    showScreen(screenStart);
+  });
+
+  // Boot
+  syncSetupUI();
+  createSnow();
+  buildDartboard();
+})();
+</script>
+</body>
+</html>
